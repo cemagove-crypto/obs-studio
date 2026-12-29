@@ -20,11 +20,13 @@ QTimer *timer = nullptr;
 void collect(obs_source_t *, obs_source_t *child, void *param)
 {
 	auto *list = static_cast<QStringList *>(param);
-	if (!(obs_source_get_output_flags(child) & OBS_SOURCE_CONTROLLABLE_MEDIA))
+	if (!(obs_source_get_output_flags(child) & OBS_SOURCE_CONTROLLABLE_MEDIA)) {
 		return;
+	}
 	QString uuid = QString::fromUtf8(obs_source_get_uuid(child));
-	if (!list->contains(uuid))
+	if (!list->contains(uuid)) {
 		list->append(uuid);
+	}
 }
 
 QString formatTime(int64_t ms)
@@ -70,8 +72,9 @@ class MonitorWidget : public QWidget {
 			obs_source_enum_active_tree(program, collect, &found);
 			obs_source_release(program);
 		}
-		if (found == current)
+		if (found == current) {
 			return;
+		}
 		current = found;
 
 		QString previous = combo->currentData().toString();
@@ -84,8 +87,9 @@ class MonitorWidget : public QWidget {
 			}
 		}
 		int index = combo->findData(previous);
-		if (index >= 0)
+		if (index >= 0) {
 			combo->setCurrentIndex(index);
+		}
 	}
 
 public:
@@ -100,12 +104,13 @@ public:
 		addButton(row, "⏮", [](obs_source_t *s) { obs_source_media_previous(s); });
 		addButton(row, "⏯", [](obs_source_t *s) {
 			obs_media_state state = obs_source_media_get_state(s);
-			if (state == OBS_MEDIA_STATE_PLAYING)
+			if (state == OBS_MEDIA_STATE_PLAYING) {
 				obs_source_media_play_pause(s, true);
-			else if (state == OBS_MEDIA_STATE_PAUSED)
+			} else if (state == OBS_MEDIA_STATE_PAUSED) {
 				obs_source_media_play_pause(s, false);
-			else
+			} else {
 				obs_source_media_restart(s);
+			}
 		});
 		addButton(row, "⏹", [](obs_source_t *s) { obs_source_media_stop(s); });
 		addButton(row, "⟲", [](obs_source_t *s) { obs_source_media_restart(s); });
@@ -122,8 +127,9 @@ public:
 		connect(slider, &QSlider::sliderReleased, this, [this]() {
 			if (obs_source_t *source = selected()) {
 				int64_t duration = obs_source_media_get_duration(source);
-				if (duration > 0)
+				if (duration > 0) {
 					obs_source_media_set_time(source, duration * slider->value() / 1000);
+				}
 				obs_source_release(source);
 			}
 		});
@@ -147,15 +153,17 @@ public:
 		position->setText(!source ? "No hay medios en Programa"
 					  : formatTime(time) + " / " + (known ? formatTime(duration) : "--:--:--"));
 		slider->setEnabled(known);
-		if (!slider->isSliderDown())
+		if (!slider->isSliderDown()) {
 			slider->setValue(known ? int(time * 1000 / duration) : 0);
+		}
 	}
 };
 
 void frontendEvent(obs_frontend_event event, void *)
 {
-	if (event == OBS_FRONTEND_EVENT_EXIT && timer)
+	if (event == OBS_FRONTEND_EVENT_EXIT && timer) {
 		timer->stop();
+	}
 }
 
 } // namespace
